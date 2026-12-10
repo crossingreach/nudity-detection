@@ -227,3 +227,40 @@ def test_load_refuses_a_model_whose_hash_does_not_match(tmp_path):
         NudityDetector.load(str(model), "c15d8273adad2d0a92f014cc69ab2d6c311a06777a55545f2c4eb46f51911f0f")
     with pytest.raises(RuntimeError, match="sha256 mismatch"):
         NudityDetector.load(str(model), "")
+
+
+def test_image_sets_the_onnxruntime_telemetry_switch():
+    import os
+
+    assert os.environ.get("ORT_DISABLE_TELEMETRY") == "1"
+
+
+def test_load_switches_onnxruntime_telemetry_off_before_the_session_is_created(tmp_path, monkeypatch):
+    import hashlib
+    import sys
+    import types
+
+    model = tmp_path / "m.onnx"
+    model.write_bytes(b"fake weights")
+    calls: list[str] = []
+
+    class FakeInput:
+        name = "images"
+
+    class FakeSession:
+        def __init__(self, *args, **kwargs):
+            calls.append("session")
+
+        def get_inputs(self):
+            return [FakeInput()]
+
+    fake_ort = types.SimpleNamespace(
+        disable_telemetry_events=lambda: calls.append("telemetry_off"),
+        SessionOptions=lambda: types.SimpleNamespace(),
+        InferenceSession=FakeSession,
+    )
+    monkeypatch.setitem(sys.modules, "onnxruntime", fake_ort)
+
+    NudityDetector.load(str(model), hashlib.sha256(b"fake weights").hexdigest())
+
+    assert calls == ["telemetry_off", "session"]

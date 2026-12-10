@@ -181,6 +181,8 @@ class NudityDetector:
             )
         import onnxruntime as ort
 
+        # No telemetry: switch onnxruntime's usage events off before any session (and its environment) exists.
+        ort.disable_telemetry_events()
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 1
         opts.inter_op_num_threads = 1

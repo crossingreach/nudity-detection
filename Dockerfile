@@ -17,6 +17,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OPENCV_IO_MAX_IMAGE_PIXELS=40000000 \
     OMP_NUM_THREADS=1 \
     OPENBLAS_NUM_THREADS=1 \
+    # No telemetry: onnxruntime reads this when its environment is created (before any Python call can run).
+    ORT_DISABLE_TELEMETRY=1 \
     NUDITY_MODEL_PATH=/app/models/320n.onnx \
     NUDITY_MODEL_SHA256=c15d8273adad2d0a92f014cc69ab2d6c311a06777a55545f2c4eb46f51911f0f
 WORKDIR /app
